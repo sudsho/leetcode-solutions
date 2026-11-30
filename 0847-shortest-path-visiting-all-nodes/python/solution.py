@@ -246,7 +246,7 @@ def count_meets(graph, starts=None, fan=None, meet=None, pair=None, far=None, ga
     return -1
 
 
-def count_flip(graph, starts=None, flip=None):
+def count_flip(graph, starts=None, flip=None, group=None):
     """The count bar with one tie between different masks turned the other way: the counterfactual itself.
 
     Ties are numbered in the order the run meets them, counting only a push
@@ -254,6 +254,9 @@ def count_flip(graph, starts=None, flip=None):
     arrival that set it. With flip = k the k-th such tie goes the other way:
     the arrival that set the bar is dropped before it is popped (it sits one
     depth on, so it cannot have been), and the refused push takes its place.
+    With group a set of nodes, every unequal tie whose two lines split at one
+    of them is turned, as the run meets it, so where three arrivals tie the
+    last one is kept, the way a reversed list at the split would keep it.
     Every other decision is the count bar's. Returns (answer, split nodes),
     the split node of every unequal tie the run met, -1 for two starts, so
     flip = None gives the list to flip one at a time.
@@ -291,8 +294,9 @@ def count_flip(graph, starts=None, flip=None):
                 a, b = me, parent[s]
                 while a != b and a >= 0:
                     a, b = parent[a], parent[b]
-                turn = len(splits) == flip
-                splits.append(node_of[a] if a >= 0 else -1)
+                at = node_of[a] if a >= 0 else -1
+                turn = len(splits) == flip or (group is not None and at in group)
+                splits.append(at)
                 if turn:
                     dead.add(s)
             if c > best[w] or turn:
@@ -622,6 +626,11 @@ if __name__ == "__main__":
         # answer. a reorder can turn many ties at once, so this is not forced,
         # but if a tie is where an order acts, the deciding nodes are these splits.
         movers_at, flips, moved = set(), 0, 0
+        # and flipped together: a new order of one node's list turns every tie
+        # that splits there at once, so turn them all, node by node. if those
+        # are the ties a list order controls, the nodes whose group moves the
+        # answer are the deciding nodes, and no group moves a class no order moves.
+        group_at, groups, group_moved = set(), 0, 0
         for g2 in by_lists:
             for b in ob:
                 base, splits = count_flip(g2, b)
@@ -632,6 +641,11 @@ if __name__ == "__main__":
                         moved += 1
                         if at >= 0:
                             movers_at.add(at)
+                for v in set(splits) - {-1}:
+                    groups += 1
+                    if count_flip(g2, b, group={v})[0] != base:
+                        group_moved += 1
+                        group_at.add(v)
         views, all_rows = list(by_lists), list(by_lists.values())
         k = fewest_nodes(views, all_rows, 6)
         deg = sorted((len(adj) for adj in graph), reverse=True)
@@ -703,7 +717,10 @@ if __name__ == "__main__":
             own_low, own_true / own_n if own_n else 0.0))
         flips_of.setdefault(key, []).append((movers_at == used, len(movers_at - used), len(used - movers_at),
                                              moved / flips if flips else 0.0, hub_out,
-                                             hub_out and not (busiest & movers_at), flips))
+                                             hub_out and not (busiest & movers_at), flips,
+                                             group_at == used, len(group_at - used), len(used - group_at),
+                                             group_moved / groups if groups else 0.0,
+                                             hub_out and not (busiest & group_at), groups))
         full.setdefault(key, []).append((len(views), len(set(all_rows)), k, sum(d >= 2 for d in deg), top, len(sets),
                                          inside, hub_out, bool(busiest & cuts), max(fan[u] for u in busiest),
                                          len(used - wide), len(wide - used), len(wide), wide == used,
@@ -776,6 +793,11 @@ if __name__ == "__main__":
               f" answer; splits of the flips that move it exactly the deciding nodes on {sum(g[0] for g in ff):2d}"
               f" ({sum(g[1] for g in ff)} extra, {sum(g[2] for g in ff)} deciding nodes that split none),"
               f" an idle hub's flips never move it on {sum(g[5] for g in idle):2d} of {len(idle):2d}")
+        print(f"          every tie split at one node flipped together: {sum(g[12] for g in ff)} groups,"
+              f" {sum(g[10] for g in ff) / c:.2f} move the answer; nodes whose group moves it exactly the deciding"
+              f" nodes on {sum(g[7] for g in ff):2d} ({sum(g[8] for g in ff)} extra, {sum(g[9] for g in ff)} deciding"
+              f" nodes whose group never moves it), an idle hub's group never moves it on {sum(g[11] for g in idle):2d}"
+              f" of {len(idle):2d}")
 
     print("\n== random connected graphs on 8 nodes, 2000 at each edge count ==")
     print("  edges   count bar   count mark   antichain wrong   pops saved   widest   bound 35")

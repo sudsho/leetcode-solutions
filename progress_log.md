@@ -4160,3 +4160,37 @@ bounds unchanged. the flip pass is about 50M reruns of a six-node bar, so
 the file is 3012 s from 384, almost all of it here; smoke 61/61. open:
 group each run's ties by the node whose list order they hang on and flip
 a group at a time. still the only thread.
+
+## 2026-11-29
+
+847 again, the ties flipped by the node they hang on. no new problem
+tonight. thursday's single flips moved the answer on classes no reorder
+moves, so one tie alone is a run no list order makes. a new order of one
+node's list turns every tie split there at once, so `count_flip` now takes
+a group of nodes and turns, as the run meets them, every unequal tie whose
+two lines split at one of them (where three arrivals tie the last is kept,
+as a reversed list would keep it). every node a run has ties split at is
+flipped as a group, over the same distinct list orders and 40 start
+orders. the guess, in the comment before the run: the nodes whose group
+moves the answer are the deciding nodes, and no group moves a class no
+order moves.
+
+wrong on both halves. on the movers the groups that move it sit exactly on
+the deciding nodes on 7 of 20, one fewer than single flips, with 22 extra
+and 7 deciding nodes whose group never moves it (single flips had 4). on
+the pinned interacting classes 28 of 65 against 26, 81 extra. and on the
+15 classes no list order and no start order moves, 0.03 of groups move
+the answer, more than the 0.02 of single flips. so turning every tie at a
+node is still not a reorder.
+
+what that leaves: a reorder at the split also changes which arrival sets
+the bar at every node between the split and the tie, and those are wins by
+count, not ties, so no flip of ties at the meeting node can copy them. the
+counterfactual has to be the reorder itself, swapping two entries of one
+list and rerunning, and reading which ties it turned, not the other way
+round.
+
+bounds unchanged, the group pass is 4.8M reruns on top of the 50M single
+flips, so the file is 3285 s from 3012. smoke 61/61. open: swap two
+adjacent entries of one node's list, rerun, and see whether the ties it
+turns are only the ones split at that node. still the only thread.

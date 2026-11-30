@@ -196,6 +196,13 @@ each edge count. The bound is `C(7, 3) = 35`.
   answer on the 15 classes whose verdict no list order and no start order
   changes, so a single flip is a run no reorder makes: a new list order turns
   many ties together.
+- **Flipping every tie at one node together is no closer.** Turned as a
+  group, all the unequal ties split at one node, the nodes whose group moves
+  the answer are exactly the deciding nodes on 7 of 20 movers and 28 of 65
+  pinned interacting classes, with 22 and 81 extra and 7 and 3 deciding
+  nodes whose group never moves it. On the 15 classes nothing moves, 0.03 of
+  groups move the answer. A reorder also changes which arrival wins a bar by
+  count between the split and the tie, and no flip of ties copies that.
 - **The antichain reaches its bound** at every `n` in the exhaustive table,
   on trees and on dense graphs at 8 nodes, and 462 of 462 at 12 nodes from
   45 edges up.
